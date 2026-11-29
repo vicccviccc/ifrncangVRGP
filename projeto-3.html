@@ -41,7 +41,7 @@
     <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
   </header>
 
-  <main id="conteudo" data-gallery>
+  <main id="conteudo" tabindex="-1" data-gallery>
     <section class="math-hero" aria-labelledby="math-title">
       <div class="math-hero__pattern" aria-hidden="true"></div>
       <div class="math-shell math-hero__layout">
@@ -186,7 +186,7 @@
   </footer>
 
   <div class="lightbox" role="dialog" aria-modal="true" aria-label="Registros fotográficos do projeto de Matemática" aria-hidden="true" tabindex="-1">
-    <div class="lightbox__top"><span class="lightbox__counter"></span><button type="button" class="lightbox__close" aria-label="Fechar galeria">Fechar <span aria-hidden="true">×</span></button></div>
+    <div class="lightbox__top"><span class="lightbox__counter" aria-live="polite" aria-atomic="true"></span><button type="button" class="lightbox__close" aria-label="Fechar galeria">Fechar <span aria-hidden="true">×</span></button></div>
     <button type="button" class="lightbox__prev" aria-label="Foto anterior">←</button>
     <figure class="lightbox__figure"><img src="" alt=""><figcaption></figcaption></figure>
     <button type="button" class="lightbox__next" aria-label="Próxima foto">→</button>
