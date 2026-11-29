@@ -1,0 +1,27 @@
+name: Testes do site
+on:
+  push:
+    branches: [main, seo-acessibilidade]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir sintaxe do JavaScript
+        run: |
+          node --check js/app.js
+          node --check js/config.js
+      - name: Preparar navegador de testes
+        run: |
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Testar paginas e interacoes
+        run: python tests/test_site.py
