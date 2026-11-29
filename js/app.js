@@ -28,25 +28,39 @@
   // 2. Menu responsivo com suporte a teclado.
   const menu = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.nav');
-  const closeMenu = () => {
+  const mobileNav = window.matchMedia('(max-width: 900px)');
+  // No celular, o menu fechado não deve receber foco pelo teclado.
+  const syncMenu = () => {
+    if (!menu || !nav) return;
+    nav.inert = mobileNav.matches && menu.getAttribute('aria-expanded') !== 'true';
+  };
+  const closeMenu = (restoreFocus = false) => {
     if (!menu || !nav) return;
     menu.setAttribute('aria-expanded', 'false');
     menu.setAttribute('aria-label', 'Abrir menu');
     nav.classList.remove('is-open');
+    if (restoreFocus && mobileNav.matches) menu.focus({preventScroll:true});
+    syncMenu();
   };
   if (menu && nav) {
+    syncMenu();
     menu.addEventListener('click', () => {
       const opened = menu.getAttribute('aria-expanded') === 'true';
       menu.setAttribute('aria-expanded', String(!opened));
       menu.setAttribute('aria-label', opened ? 'Abrir menu' : 'Fechar menu');
       nav.classList.toggle('is-open', !opened);
+      syncMenu();
     });
-    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeMenu()));
     document.addEventListener('click', (e) => {
       if (!menu.contains(e.target) && !nav.contains(e.target)) closeMenu();
     });
-    document.addEventListener('keydown', e => {if (e.key === 'Escape') closeMenu();});
-    window.addEventListener('resize', () => {if (window.innerWidth > 900) closeMenu();});
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') closeMenu(true);
+    });
+    mobileNav.addEventListener('change', () => {
+      closeMenu(mobileNav.matches && nav.contains(document.activeElement));
+    });
   }
 
 
@@ -142,6 +156,7 @@
   if (gallery.length && lightbox) {
     let activeIndex = 0;
     let triggerButton = null;
+    let background = [];
     const photo = lightbox.querySelector('.lightbox__figure img');
     const caption = lightbox.querySelector('.lightbox__figure figcaption');
     const counter = lightbox.querySelector('.lightbox__counter');
@@ -158,11 +173,13 @@
     };
     const close = () => {
       if (!lightbox.classList.contains('is-open')) return;
+      background.forEach(([node, wasInert]) => {node.inert = wasInert;});
+      background = [];
+      if (triggerButton) triggerButton.focus({preventScroll:true});
       lightbox.classList.remove('is-open');
       lightbox.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('lightbox-lock');
-      photo.src = '';
-      if (triggerButton) triggerButton.focus({preventScroll:true});
+      photo.removeAttribute('src');
     };
     const open = (index, item) => {
       triggerButton = item;
@@ -171,6 +188,10 @@
       lightbox.setAttribute('aria-hidden', 'false');
       document.body.classList.add('lightbox-lock');
       closeButton.focus({preventScroll:true});
+      // Enquanto a galeria estiver aberta, o conteúdo de fundo não recebe foco.
+      background = [...document.body.children].filter(node => node !== lightbox)
+        .map(node => [node, node.inert]);
+      background.forEach(([node]) => {node.inert = true;});
     };
     gallery.forEach((item, i) => item.addEventListener('click', () => open(i,item)));
     closeButton.addEventListener('click', close);
@@ -186,7 +207,7 @@
         const controls = [closeButton, previous, next];
         const i = controls.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) {e.preventDefault();controls[controls.length-1].focus();}
-        else if (!e.shiftKey && i === controls.length - 1) {e.preventDefault();controls[0].focus();}
+        else if (!e.shiftKey && (i === -1 || i === controls.length - 1)) {e.preventDefault();controls[0].focus();}
       }
     });
     // Mobile: gesto horizontal dentro da foto.
