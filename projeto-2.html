@@ -41,7 +41,7 @@
     <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
   </header>
 
-  <main id="conteudo">
+  <main id="conteudo" tabindex="-1">
     <section class="ct-hero" aria-labelledby="ct-title">
       <div class="ct-shell ct-hero__layout">
         <div class="ct-hero__copy">
@@ -146,7 +146,7 @@
   </footer>
 
   <div class="lightbox" role="dialog" aria-modal="true" aria-label="Galeria de fotos do ConecTI" aria-hidden="true" tabindex="-1">
-    <div class="lightbox__top"><span class="lightbox__counter"></span><button type="button" class="lightbox__close" aria-label="Fechar galeria">Fechar <span aria-hidden="true">×</span></button></div>
+    <div class="lightbox__top"><span class="lightbox__counter" aria-live="polite" aria-atomic="true"></span><button type="button" class="lightbox__close" aria-label="Fechar galeria">Fechar <span aria-hidden="true">×</span></button></div>
     <button type="button" class="lightbox__prev" aria-label="Foto anterior">←</button>
     <figure class="lightbox__figure"><img src="" alt=""><figcaption></figcaption></figure>
     <button type="button" class="lightbox__next" aria-label="Próxima foto">→</button>
